@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSets>
+    <DataSet Name="Statement">
+      <Fields>
+        <Field Name="StatementNo"><DataField>StatementNo</DataField></Field>
+        <Field Name="CustomerName"><DataField>CustomerName</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="LeftHeader">
+        <Top>0.25in</Top><Left>0.25in</Left><Width>3in</Width><Height>0.3in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Customer Statement</Value><Style><FontSize>16pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="RightHeader">
+        <Top>0.25in</Top><Left>5in</Left><Width>2in</Width><Height>0.3in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="No. " &amp; Fields!StatementNo.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerName">
+        <Top>0.85in</Top><Left>0.25in</Left><Width>4in</Width><Height>0.3in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>2in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

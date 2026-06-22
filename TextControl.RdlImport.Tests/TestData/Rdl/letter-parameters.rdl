@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <ReportParameters>
+    <ReportParameter Name="RecipientName"><DataType>String</DataType></ReportParameter>
+    <ReportParameter Name="EffectiveDate"><DataType>DateTime</DataType></ReportParameter>
+  </ReportParameters>
+  <Body>
+    <ReportItems>
+      <Textbox Name="Greeting">
+        <Top>0.5in</Top><Left>0.5in</Left><Width>5in</Width><Height>0.3in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Dear " &amp; Parameters!RecipientName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="BodyText">
+        <Top>1.0in</Top><Left>0.5in</Left><Width>6.5in</Width><Height>1in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Your agreement starts on</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="EffectiveDate">
+        <Top>1.35in</Top><Left>0.5in</Left><Width>3in</Width><Height>0.3in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Parameters!EffectiveDate.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>3in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.75in</LeftMargin>
+    <RightMargin>0.75in</RightMargin>
+    <TopMargin>0.75in</TopMargin>
+    <BottomMargin>0.75in</BottomMargin>
+  </Page>
+</Report>

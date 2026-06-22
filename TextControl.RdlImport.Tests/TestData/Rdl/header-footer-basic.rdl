@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSets>
+    <DataSet Name="Letter">
+      <Fields>
+        <Field Name="CustomerName"><DataField>CustomerName</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="BodyTitle">
+        <Top>0.5in</Top><Left>0.25in</Left><Width>5in</Width><Height>0.35in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Section Body Content</Value><Style><FontSize>18pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerName">
+        <Top>1in</Top><Left>0.25in</Left><Width>4in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>3in</Height>
+  </Body>
+  <Page>
+    <PageHeader>
+      <Height>0.5in</Height>
+      <ReportItems>
+        <Textbox Name="ReportHeader">
+          <Top>0.1in</Top><Left>0.25in</Left><Width>5in</Width><Height>0.25in</Height>
+          <Paragraphs><Paragraph><TextRuns><TextRun><Value>="RDL Header " &amp; Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+        </Textbox>
+      </ReportItems>
+    </PageHeader>
+    <PageFooter>
+      <Height>0.5in</Height>
+      <ReportItems>
+        <Textbox Name="ReportFooter">
+          <Top>0.1in</Top><Left>0.25in</Left><Width>5in</Width><Height>0.25in</Height>
+          <Paragraphs><Paragraph><TextRuns><TextRun><Value>="RDL Footer " &amp; Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+        </Textbox>
+      </ReportItems>
+    </PageFooter>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

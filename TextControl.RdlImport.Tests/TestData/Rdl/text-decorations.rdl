@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <Body>
+    <ReportItems>
+      <Textbox Name="BoldItalicUnderline">
+        <Top>0.3in</Top>
+        <Left>0.3in</Left>
+        <Width>4in</Width>
+        <Height>0.3in</Height>
+        <Paragraphs>
+          <Paragraph>
+            <TextRuns>
+              <TextRun>
+                <Value>Bold italic underline text</Value>
+                <Style>
+                  <FontFamily>Tahoma</FontFamily>
+                  <FontSize>12pt</FontSize>
+                  <FontWeight>Bold</FontWeight>
+                  <FontStyle>Italic</FontStyle>
+                  <TextDecoration>Underline</TextDecoration>
+                </Style>
+              </TextRun>
+            </TextRuns>
+          </Paragraph>
+        </Paragraphs>
+      </Textbox>
+      <Textbox Name="Strikeout">
+        <Top>0.75in</Top>
+        <Left>0.3in</Left>
+        <Width>4in</Width>
+        <Height>0.3in</Height>
+        <Paragraphs>
+          <Paragraph>
+            <TextRuns>
+              <TextRun>
+                <Value>Line-through text</Value>
+                <Style>
+                  <FontFamily>Georgia</FontFamily>
+                  <FontSize>11pt</FontSize>
+                  <TextDecoration>LineThrough</TextDecoration>
+                  <Color>#666666</Color>
+                </Style>
+              </TextRun>
+            </TextRuns>
+          </Paragraph>
+        </Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>1.5in</Height>
+  </Body>
+  <Page>
+    <PageWidth>8.5in</PageWidth>
+    <PageHeight>11in</PageHeight>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

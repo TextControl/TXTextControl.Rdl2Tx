@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TextControl.RdlImport.Tests/TextControl.RdlImport.Tests.csproj" />
+  <Project Path="TextControl.RdlImport/TextControl.RdlImport.csproj" />
+</Solution>

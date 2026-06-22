@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <EmbeddedImages>
+    <EmbeddedImage Name="InvoiceLogo">
+      <MIMEType>image/png</MIMEType>
+      <ImageData>iVBORw0KGgoAAAANSUhEUgAAAPAAAABQCAYAAAAnSfh8AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAMCSURBVHhe7dtNTttQFIZhVsGmKrEGlsCUGVtgjsQSGDJmzIQtMIjELlwFSEjs459QKfV39Vh6Jo2PaaO+uddxe3F5/acDMl30fwHIIWAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIdvaAr5433b8eLw/ba910jx/9V1672+Jn7t09de/9kY+n7qp/HoQIDngkyLf7wc/8UgW/6R7v+udBjuyAy+vVUQ7P67r355vBeZAkPuByZe1vi6uVun8OBDp7wKMGkc3czx56eD2a3B4/q2sR+MgqDWnaCPj6T3f7djS8j7Rc8UfvkyFLMwFfXt93L0fz223yZrh1Pvm6sF4NBVxvpfvH8f3z+pQ7hqNj+L5MzwzP/5mpXyNHWwGXW+mDI2DrPB3j7jh+b5bM9D+4BNyG5gIut9Kfx2+vd15zYe0+oA4fgU3O7Hclx1/cTc4Qo8GA61U45ZnvfFhfH1CLA976jvikGSK0F/DoffAvr3dmc2GdvAJ/+n6UdvDse36GBI0FXD3zPTiavgeefr++wv85Z8kM69dUwEv+8ve/zFmb2T9D8SG0JEYBt6mdgAfz22PTvQ9W5BOve2ZlWLvbgpF//lnO9Ai4TY0EXG+dP1fbwXXrVWwtRsOaiHh0Zs89cKuaCLjcdh5EWr2+1q30VFjVF1hzM598C92s/IAHc9VstUL3z1mH6bB2z7iPX5+c2X8rf8IMMeIDrp75lqtr9XhphVvpubD2u4mZHUb/6L8nczP9VZ51yg64irK4R9xZHPt/NBfw4W5i93ufjrG+1vSMgFMEB1z9k8m5/+dbzcz9HFiv2ICr1XTRqlGs2ovmYIXWEzBwMgFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDsL/MC8b4fQnaCgAAAABJRU5ErkJggg==</ImageData>
+    </EmbeddedImage>
+  </EmbeddedImages>
+  <ReportParameters>
+    <ReportParameter Name="PreparedBy">
+      <DataType>String</DataType>
+    </ReportParameter>
+  </ReportParameters>
+  <DataSets>
+    <DataSet Name="Invoice">
+      <Fields>
+        <Field Name="InvoiceNo" />
+        <Field Name="InvoiceDate" />
+        <Field Name="DueDate" />
+        <Field Name="CustomerName" />
+        <Field Name="CustomerAddress" />
+        <Field Name="Subtotal" />
+        <Field Name="Tax" />
+        <Field Name="Total" />
+      </Fields>
+    </DataSet>
+    <DataSet Name="InvoiceItems">
+      <Fields>
+        <Field Name="LineNo" />
+        <Field Name="Description" />
+        <Field Name="Quantity" />
+        <Field Name="UnitPrice" />
+        <Field Name="LineTotal" />
+      </Fields>
+    </DataSet>
+    <DataSet Name="LineAdjustments">
+      <Fields>
+        <Field Name="AdjustmentName" />
+        <Field Name="AdjustmentAmount" />
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Image Name="Logo">
+            <Top>0.1in</Top>
+            <Left>0.25in</Left>
+            <Width>1.7in</Width>
+            <Height>0.55in</Height>
+            <Source>Embedded</Source>
+            <Value>InvoiceLogo</Value>
+            <MIMEType>image/png</MIMEType>
+          </Image>
+          <Textbox Name="Title">
+            <Top>0.25in</Top>
+            <Left>2.2in</Left>
+            <Width>2.8in</Width>
+            <Height>0.45in</Height>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Complex Invoice</Value>
+                    <Style>
+                      <FontFamily>Georgia</FontFamily>
+                      <FontSize>24pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>#1F4E79</Color>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+              </Paragraph>
+            </Paragraphs>
+          </Textbox>
+          <Textbox Name="InvoiceNumber">
+            <Top>0.3in</Top>
+            <Left>5.4in</Left>
+            <Width>2in</Width>
+            <Height>0.3in</Height>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Invoice No. " &amp; Fields!InvoiceNo.Value</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>10pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+              </Paragraph>
+            </Paragraphs>
+          </Textbox>
+          <Textbox Name="BillTo">
+            <Top>1in</Top>
+            <Left>0.25in</Left>
+            <Width>3.2in</Width>
+            <Height>0.3in</Height>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Bill To</Value>
+                    <Style>
+                      <FontSize>12pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>#70AD47</Color>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+              </Paragraph>
+            </Paragraphs>
+          </Textbox>
+          <Textbox Name="CustomerName">
+            <Top>1.35in</Top>
+            <Left>0.25in</Left>
+            <Width>3.2in</Width>
+            <Height>0.28in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>10pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Textbox Name="CustomerAddress">
+            <Top>1.65in</Top>
+            <Left>0.25in</Left>
+            <Width>3.2in</Width>
+            <Height>0.65in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerAddress.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>9pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Textbox Name="InvoiceDate">
+            <Top>1.15in</Top>
+            <Left>5.4in</Left>
+            <Width>2in</Width>
+            <Height>0.28in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Invoice Date: " &amp; Fields!InvoiceDate.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>9pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Textbox Name="DueDate">
+            <Top>1.45in</Top>
+            <Left>5.4in</Left>
+            <Width>2in</Width>
+            <Height>0.28in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Due Date: " &amp; Fields!DueDate.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>9pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Tablix Name="InvoiceItemsTable">
+            <Top>2.55in</Top>
+            <Left>0.25in</Left>
+            <Width>7.1in</Width>
+            <Height>1.7in</Height>
+            <DataSetName>InvoiceItems</DataSetName>
+            <TablixBody>
+              <TablixColumns>
+                <TablixColumn><Width>0.55in</Width></TablixColumn>
+                <TablixColumn><Width>3in</Width></TablixColumn>
+                <TablixColumn><Width>0.85in</Width></TablixColumn>
+                <TablixColumn><Width>1.15in</Width></TablixColumn>
+                <TablixColumn><Width>1.55in</Width></TablixColumn>
+              </TablixColumns>
+              <TablixRows>
+                <TablixRow>
+                  <Height>0.35in</Height>
+                  <TablixCells>
+                    <TablixCell><CellContents><Textbox Name="LineHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>#</Value><Style><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>=Variables!InvoiceHeaderColor.Value</BackgroundColor><VerticalAlign>Middle</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#1F4E79</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="DescriptionHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Description</Value><Style><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>=Variables!InvoiceHeaderColor.Value</BackgroundColor><VerticalAlign>Middle</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#1F4E79</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="QtyHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Qty</Value><Style><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><BackgroundColor>=Variables!InvoiceHeaderColor.Value</BackgroundColor><VerticalAlign>Middle</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#1F4E79</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="UnitHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Unit</Value><Style><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><BackgroundColor>=Variables!InvoiceHeaderColor.Value</BackgroundColor><VerticalAlign>Middle</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#1F4E79</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="TotalHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Total</Value><Style><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><BackgroundColor>=Variables!InvoiceHeaderColor.Value</BackgroundColor><VerticalAlign>Middle</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#1F4E79</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.75in</Height>
+                  <TablixCells>
+                    <TablixCell><CellContents><Textbox Name="LineNo"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!LineNo.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#F2F2F2</BackgroundColor><VerticalAlign>Top</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#BFBFBF</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="Description"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Description.Value</Value><Style><FontFamily>Calibri</FontFamily><FontSize>10pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><VerticalAlign>Top</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#BFBFBF</Color><Width>0.5pt</Width></Border></Style></Textbox><Subreport Name="TermsInclude"><ReportName>Invoice Line Terms</ReportName><Parameters><Parameter Name="LineNo"><Value>=Fields!LineNo.Value</Value></Parameter></Parameters></Subreport><Tablix Name="LineAdjustmentsTable"><DataSetName>LineAdjustments</DataSetName><TablixBody><TablixColumns><TablixColumn><Width>1.6in</Width></TablixColumn><TablixColumn><Width>1in</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>0.22in</Height><TablixCells><TablixCell><CellContents><Textbox Name="AdjustmentNameHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Adjustment</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#E2F0D9</BackgroundColor><Border><Style>Solid</Style><Color>#70AD47</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell><TablixCell><CellContents><Textbox Name="AdjustmentAmountHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Amount</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><BackgroundColor>#E2F0D9</BackgroundColor><Border><Style>Solid</Style><Color>#70AD47</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell></TablixCells></TablixRow><TablixRow><Height>0.22in</Height><TablixCells><TablixCell><CellContents><Textbox Name="AdjustmentName"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!AdjustmentName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></CellContents></TablixCell><TablixCell><CellContents><Textbox Name="AdjustmentAmount"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!AdjustmentAmount.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs></Textbox></CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody></Tablix></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="Quantity"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Quantity.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><VerticalAlign>Top</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#BFBFBF</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="UnitPrice"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!UnitPrice.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><VerticalAlign>Top</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#BFBFBF</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                    <TablixCell><CellContents><Textbox Name="LineTotal"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!LineTotal.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><BackgroundColor>#FFF2CC</BackgroundColor><VerticalAlign>Top</VerticalAlign><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><Border><Style>Solid</Style><Color>#D6B656</Color><Width>0.5pt</Width></Border></Style></Textbox></CellContents></TablixCell>
+                  </TablixCells>
+                </TablixRow>
+              </TablixRows>
+            </TablixBody>
+          </Tablix>
+          <Textbox Name="Subtotal">
+            <Top>5.15in</Top>
+            <Left>5.25in</Left>
+            <Width>2.1in</Width>
+            <Height>0.25in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Subtotal: " &amp; Fields!Subtotal.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Textbox Name="Tax">
+            <Top>5.45in</Top>
+            <Left>5.25in</Left>
+            <Width>2.1in</Width>
+            <Height>0.25in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Tax: " &amp; Fields!Tax.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+          <Textbox Name="GrandTotal">
+            <Top>5.8in</Top>
+            <Left>5.25in</Left>
+            <Width>2.1in</Width>
+            <Height>0.32in</Height>
+            <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Total: " &amp; Fields!Total.Value</Value><Style><FontSize>12pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F4E79</Color></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+          </Textbox>
+        </ReportItems>
+        <Height>6.6in</Height>
+      </Body>
+      <Page>
+        <PageHeader>
+          <Height>0.45in</Height>
+          <ReportItems>
+            <Textbox Name="HeaderTitle">
+              <Top>0.1in</Top>
+              <Left>0.25in</Left>
+              <Width>3.5in</Width>
+              <Height>0.25in</Height>
+              <Paragraphs><Paragraph><TextRuns><TextRun><Value>TX Text Control Invoice Template</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>9pt</FontSize><Color>#666666</Color></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+            </Textbox>
+            <Textbox Name="HeaderPreparedBy">
+              <Top>0.1in</Top>
+              <Left>5.1in</Left>
+              <Width>2.25in</Width>
+              <Height>0.25in</Height>
+              <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Prepared by " &amp; Parameters!PreparedBy.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>9pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+            </Textbox>
+          </ReportItems>
+        </PageHeader>
+        <PageFooter>
+          <Height>0.45in</Height>
+          <ReportItems>
+            <Textbox Name="FooterNote">
+              <Top>0.1in</Top>
+              <Left>0.25in</Left>
+              <Width>5in</Width>
+              <Height>0.25in</Height>
+              <Paragraphs><Paragraph><TextRuns><TextRun><Value>Thank you for your business.</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>8pt</FontSize><Color>#666666</Color></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+            </Textbox>
+            <Textbox Name="FooterInvoice">
+              <Top>0.1in</Top>
+              <Left>5.4in</Left>
+              <Width>1.95in</Width>
+              <Height>0.25in</Height>
+              <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Invoice " &amp; Fields!InvoiceNo.Value</Value><Style><FontFamily>Tahoma</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+            </Textbox>
+          </ReportItems>
+        </PageFooter>
+        <PageWidth>8.5in</PageWidth>
+        <PageHeight>11in</PageHeight>
+        <LeftMargin>0.5in</LeftMargin>
+        <RightMargin>0.5in</RightMargin>
+        <TopMargin>0.5in</TopMargin>
+        <BottomMargin>0.5in</BottomMargin>
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <Variables>
+    <Variable Name="InvoiceHeaderColor">
+      <Value>#1F4E79</Value>
+    </Variable>
+  </Variables>
+</Report>

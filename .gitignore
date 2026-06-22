@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+TestOutput/
+
+# Visual Studio / user files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Codex/local app metadata
+.agents/
+.codex/
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp

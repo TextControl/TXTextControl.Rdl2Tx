@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <EmbeddedImages>
+    <EmbeddedImage Name="CompanyLogo">
+      <MIMEType>image/png</MIMEType>
+      <ImageData>iVBORw0KGgoAAAANSUhEUgAAAPAAAABQCAYAAAAnSfh8AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAMCSURBVHhe7dtNTttQFIZhVsGmKrEGlsCUGVtgjsQSGDJmzIQtMIjELlwFSEjs459QKfV39Vh6Jo2PaaO+uddxe3F5/acDMl30fwHIIWAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIJmAIdvaAr5433b8eLw/ba910jx/9V1672+Jn7t09de/9kY+n7qp/HoQIDngkyLf7wc/8UgW/6R7v+udBjuyAy+vVUQ7P67r355vBeZAkPuByZe1vi6uVun8OBDp7wKMGkc3czx56eD2a3B4/q2sR+MgqDWnaCPj6T3f7djS8j7Rc8UfvkyFLMwFfXt93L0fz223yZrh1Pvm6sF4NBVxvpfvH8f3z+pQ7hqNj+L5MzwzP/5mpXyNHWwGXW+mDI2DrPB3j7jh+b5bM9D+4BNyG5gIut9Kfx2+vd15zYe0+oA4fgU3O7Hclx1/cTc4Qo8GA61U45ZnvfFhfH1CLA976jvikGSK0F/DoffAvr3dmc2GdvAJ/+n6UdvDse36GBI0FXD3zPTiavgeefr++wv85Z8kM69dUwEv+8ve/zFmb2T9D8SG0JEYBt6mdgAfz22PTvQ9W5BOve2ZlWLvbgpF//lnO9Ai4TY0EXG+dP1fbwXXrVWwtRsOaiHh0Zs89cKuaCLjcdh5EWr2+1q30VFjVF1hzM598C92s/IAHc9VstUL3z1mH6bB2z7iPX5+c2X8rf8IMMeIDrp75lqtr9XhphVvpubD2u4mZHUb/6L8nczP9VZ51yg64irK4R9xZHPt/NBfw4W5i93ufjrG+1vSMgFMEB1z9k8m5/+dbzcz9HFiv2ICr1XTRqlGs2ovmYIXWEzBwMgFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDsL/MC8b4fQnaCgAAAABJRU5ErkJggg==</ImageData>
+    </EmbeddedImage>
+  </EmbeddedImages>
+  <DataSets>
+    <DataSet Name="Letter">
+      <Fields>
+        <Field Name="CustomerName"><DataField>CustomerName</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Image Name="Logo">
+        <Top>0.2in</Top><Left>0.25in</Left><Width>2in</Width><Height>0.67in</Height>
+        <Source>Embedded</Source>
+        <Value>CompanyLogo</Value>
+        <MIMEType>image/png</MIMEType>
+      </Image>
+      <Textbox Name="Title">
+        <Top>0.85in</Top><Left>0.25in</Left><Width>5in</Width><Height>0.35in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Embedded Image Example</Value><Style><FontSize>18pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerName">
+        <Top>1.35in</Top><Left>0.25in</Left><Width>4in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>2.5in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

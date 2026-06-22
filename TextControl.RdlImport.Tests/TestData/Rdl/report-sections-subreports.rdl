@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSets>
+    <DataSet Name="Reports">
+      <Fields>
+        <Field Name="report_name" />
+        <Field Name="ItemID" />
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Tablix Name="ReportDocumentationTable">
+            <Top>0.2in</Top>
+            <Left>0.2in</Left>
+            <Width>7.2in</Width>
+            <Height>1.2in</Height>
+            <DataSetName>Reports</DataSetName>
+            <TablixBody>
+              <TablixColumns>
+                <TablixColumn>
+                  <Width>2in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>5.2in</Width>
+                </TablixColumn>
+              </TablixColumns>
+              <TablixRows>
+                <TablixRow>
+                  <Height>0.35in</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <ReportItems>
+                          <Textbox Name="HeaderItem">
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>Item</Value>
+                                    <Style>
+                                      <FontWeight>Bold</FontWeight>
+                                    </Style>
+                                  </TextRun>
+                                </TextRuns>
+                              </Paragraph>
+                            </Paragraphs>
+                            <Style>
+                              <BackgroundColor>=Variables!ColorTableHeader.Value</BackgroundColor>
+                              <PaddingLeft>2pt</PaddingLeft>
+                              <PaddingRight>2pt</PaddingRight>
+                            </Style>
+                          </Textbox>
+                        </ReportItems>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <ReportItems>
+                          <Textbox Name="HeaderValue">
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>Value</Value>
+                                    <Style>
+                                      <FontWeight>Bold</FontWeight>
+                                    </Style>
+                                  </TextRun>
+                                </TextRuns>
+                              </Paragraph>
+                            </Paragraphs>
+                            <Style>
+                              <BackgroundColor>=Variables!ColorTableHeader.Value</BackgroundColor>
+                              <PaddingLeft>2pt</PaddingLeft>
+                              <PaddingRight>2pt</PaddingRight>
+                            </Style>
+                          </Textbox>
+                        </ReportItems>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.5in</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <ReportItems>
+                          <Textbox Name="ReportNameLabel">
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>Name</Value>
+                                  </TextRun>
+                                </TextRuns>
+                              </Paragraph>
+                            </Paragraphs>
+                          </Textbox>
+                        </ReportItems>
+                      </CellContents>
+                    </TablixCell>
+                  <TablixCell>
+                    <CellContents>
+                          <Textbox Name="ReportName">
+                            <Paragraphs>
+                              <Paragraph>
+                                <TextRuns>
+                                  <TextRun>
+                                    <Value>=Fields!report_name.Value</Value>
+                                  </TextRun>
+                                </TextRuns>
+                              </Paragraph>
+                            </Paragraphs>
+                          </Textbox>
+                          <Subreport Name="srpvariables">
+                            <ReportName>Report Documentation Variables</ReportName>
+                            <Parameters>
+                              <Parameter Name="ItemID">
+                                <Value>=Fields!ItemID.Value</Value>
+                              </Parameter>
+                            </Parameters>
+                          </Subreport>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+              </TablixRows>
+            </TablixBody>
+          </Tablix>
+        </ReportItems>
+        <Height>2in</Height>
+      </Body>
+      <Page>
+        <PageWidth>8.5in</PageWidth>
+        <PageHeight>11in</PageHeight>
+        <LeftMargin>0.5in</LeftMargin>
+        <RightMargin>0.5in</RightMargin>
+        <TopMargin>0.5in</TopMargin>
+        <BottomMargin>0.5in</BottomMargin>
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <Variables>
+    <Variable Name="ColorTableHeader">
+      <Value>Gainsboro</Value>
+    </Variable>
+  </Variables>
+</Report>

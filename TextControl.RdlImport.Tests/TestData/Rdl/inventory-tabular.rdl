@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSets>
+    <DataSet Name="Inventory">
+      <Fields>
+        <Field Name="Sku"><DataField>Sku</DataField></Field>
+        <Field Name="Name"><DataField>Name</DataField></Field>
+        <Field Name="OnHand"><DataField>OnHand</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="Title"><Top>0.2in</Top><Left>0.2in</Left><Width>4in</Width><Height>0.3in</Height><Paragraphs><Paragraph><TextRuns><TextRun><Value>Inventory Summary</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox>
+      <Tablix Name="InventoryTable">
+        <Top>0.75in</Top><Left>0.2in</Left><Width>6in</Width><Height>1in</Height>
+        <DataSetName>Inventory</DataSetName>
+        <TablixBody>
+          <TablixColumns>
+            <TablixColumn><Width>1.5in</Width></TablixColumn>
+            <TablixColumn><Width>3in</Width></TablixColumn>
+            <TablixColumn><Width>1.5in</Width></TablixColumn>
+          </TablixColumns>
+          <TablixRows>
+            <TablixRow><Height>0.25in</Height><TablixCells>
+              <TablixCell><CellContents><ReportItems><Textbox Name="SkuHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>SKU</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              <TablixCell><CellContents><ReportItems><Textbox Name="NameHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Name</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              <TablixCell><CellContents><ReportItems><Textbox Name="OnHandHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>On Hand</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+            </TablixCells></TablixRow>
+            <TablixRow><Height>0.25in</Height><TablixCells>
+              <TablixCell><CellContents><ReportItems><Textbox Name="Sku"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Sku.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              <TablixCell><CellContents><ReportItems><Textbox Name="Name"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              <TablixCell><CellContents><ReportItems><Textbox Name="OnHand"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!OnHand.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+            </TablixCells></TablixRow>
+          </TablixRows>
+        </TablixBody>
+      </Tablix>
+    </ReportItems>
+    <Height>2.5in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

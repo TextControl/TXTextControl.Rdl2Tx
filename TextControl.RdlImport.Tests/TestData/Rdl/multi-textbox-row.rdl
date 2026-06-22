@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSets>
+    <DataSet Name="Quote">
+      <Fields>
+        <Field Name="QuoteNo"><DataField>QuoteNo</DataField></Field>
+        <Field Name="QuoteDate"><DataField>QuoteDate</DataField></Field>
+        <Field Name="SalesRep"><DataField>SalesRep</DataField></Field>
+        <Field Name="ValidUntil"><DataField>ValidUntil</DataField></Field>
+        <Field Name="CustomerName"><DataField>CustomerName</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="Title">
+        <Top>0.2in</Top><Left>0.25in</Left><Width>4in</Width><Height>0.35in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Quote Summary</Value><Style><FontSize>18pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="QuoteNumber">
+        <Top>0.8in</Top><Left>0.25in</Left><Width>1.2in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Quote " &amp; Fields!QuoteNo.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="QuoteDate">
+        <Top>0.8in</Top><Left>2in</Left><Width>1.4in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!QuoteDate.Value</Value></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="SalesRepresentative">
+        <Top>0.8in</Top><Left>4in</Left><Width>1.3in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Rep: " &amp; Fields!SalesRep.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="ValidUntil">
+        <Top>0.8in</Top><Left>5.8in</Left><Width>1.4in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Valid " &amp; Fields!ValidUntil.Value</Value></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerName">
+        <Top>1.35in</Top><Left>0.25in</Left><Width>4in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>2.5in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>

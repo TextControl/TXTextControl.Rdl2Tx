@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <ReportParameters>
+    <ReportParameter Name="ReportDate"><DataType>DateTime</DataType></ReportParameter>
+  </ReportParameters>
+  <DataSets>
+    <DataSet Name="Invoice">
+      <Fields>
+        <Field Name="InvoiceNo"><DataField>InvoiceNo</DataField></Field>
+        <Field Name="CustomerName"><DataField>CustomerName</DataField></Field>
+        <Field Name="CustomerAddress"><DataField>CustomerAddress</DataField></Field>
+        <Field Name="Total"><DataField>Total</DataField></Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="InvoiceItems">
+      <Fields>
+        <Field Name="Description"><DataField>Description</DataField></Field>
+        <Field Name="Quantity"><DataField>Quantity</DataField></Field>
+        <Field Name="UnitPrice"><DataField>UnitPrice</DataField></Field>
+        <Field Name="LineTotal"><DataField>LineTotal</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="Title">
+        <Top>0.2in</Top><Left>0.2in</Left><Width>3in</Width><Height>0.35in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Invoice</Value><Style><FontSize>20pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="InvoiceNumber">
+        <Top>0.7in</Top><Left>5.2in</Left><Width>2in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Invoice No. " &amp; Fields!InvoiceNo.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerName">
+        <Top>1.25in</Top><Left>0.2in</Left><Width>3in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerName.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Textbox Name="CustomerAddress">
+        <Top>1.55in</Top><Left>0.2in</Left><Width>3in</Width><Height>0.6in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!CustomerAddress.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+      <Tablix Name="InvoiceItemsTable">
+        <Top>2.35in</Top><Left>0.2in</Left><Width>7in</Width><Height>1in</Height>
+        <DataSetName>InvoiceItems</DataSetName>
+        <TablixBody>
+          <TablixColumns>
+            <TablixColumn><Width>3.5in</Width></TablixColumn>
+            <TablixColumn><Width>1in</Width></TablixColumn>
+            <TablixColumn><Width>1.25in</Width></TablixColumn>
+            <TablixColumn><Width>1.25in</Width></TablixColumn>
+          </TablixColumns>
+          <TablixRows>
+            <TablixRow>
+              <Height>0.25in</Height>
+              <TablixCells>
+                <TablixCell><CellContents><ReportItems><Textbox Name="DescriptionHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Description</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="QtyHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Qty</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="UnitHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Unit</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="TotalHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Total</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+            <TablixRow>
+              <Height>0.25in</Height>
+              <TablixCells>
+                <TablixCell><CellContents><ReportItems><Textbox Name="Description"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Description.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="Quantity"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Quantity.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="UnitPrice"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!UnitPrice.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+                <TablixCell><CellContents><ReportItems><Textbox Name="LineTotal"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!LineTotal.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></ReportItems></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+          </TablixRows>
+        </TablixBody>
+      </Tablix>
+      <Textbox Name="Total">
+        <Top>3.7in</Top><Left>5.2in</Left><Width>2in</Width><Height>0.25in</Height>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Total: " &amp; Fields!Total.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs>
+      </Textbox>
+    </ReportItems>
+    <Height>4.5in</Height>
+  </Body>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+</Report>
