@@ -62,6 +62,50 @@ public sealed class RdlImportTests
     }
 
     [Fact]
+    public void ExpressionMapperMapsCustomCodeFormattingAndCurrentDatePlaceholders()
+    {
+        Assert.Equal(
+            [new TemplateToken(TemplateTokenKind.MergeField, "CardTitle")],
+            RdlExpressionClassifier.Map("=Code.Localize(Parameters, \"CardTitle\", \"short\")"));
+
+        Assert.Equal(
+            [
+                new TemplateToken(TemplateTokenKind.MergeField, "ResolveUnit_UnitId"),
+                new TemplateToken(TemplateTokenKind.Text, ", "),
+                new TemplateToken(TemplateTokenKind.MergeField, "ReportDate")
+            ],
+            RdlExpressionClassifier.Map("=Code.ResolveUnit(Parameters, Fields!UnitId.Value) + \", \" + Format(Parameters!ReportDate.Value, Fields!DateFormat.Value)"));
+
+        Assert.Equal(
+            [new TemplateToken(TemplateTokenKind.MergeField, "Today")],
+            RdlExpressionClassifier.Map("=Today()"));
+    }
+
+    [Fact]
+    public void ParserAndMapperPreserveGroupedRowsColumnSpansAndSideBorders()
+    {
+        RdlReport report = new RdlParser().ParseFile(SamplePath("grouped-card-layout.rdl"));
+        RdlTablix tablix = Assert.IsType<RdlTablix>(Assert.Single(report.BodyItems));
+
+        Assert.All(tablix.Rows, row =>
+        {
+            Assert.True(row.Member?.IsDetail);
+            Assert.Equal("CardDetails", row.Member?.GroupName);
+        });
+        Assert.Equal(2, tablix.Rows[1].Cells[0].ColumnSpan);
+        Assert.Equal("Solid", tablix.Rows[2].Cells[1].Items.OfType<RdlTextbox>().Single().Style.TopBorder?.Style);
+
+        TemplateDocument template = new RdlTemplateMapper().Map(report);
+        TemplateTable table = Assert.IsType<TemplateTable>(Assert.Single(template.BodyBlocks));
+        Assert.Equal(0, table.DetailRowIndex);
+        Assert.Equal(2, table.DetailRowEndIndex);
+        Assert.Equal(2, table.Rows[1].Cells[0].ColumnSpan);
+        Assert.IsType<TemplateImage>(template.HeaderBlocks[^1]);
+        TemplateParagraph cardTitle = Assert.IsType<TemplateParagraph>(template.HeaderBlocks[1]);
+        Assert.Equal(1152, cardTitle.TopDistanceTwips.GetValueOrDefault(), 6);
+    }
+
+    [Fact]
     public void AnalyzerReportsSupportedInvoiceFeatures()
     {
         RdlReport report = new RdlParser().ParseFile(SamplePath("invoice-basic.rdl"));
@@ -131,7 +175,7 @@ public sealed class RdlImportTests
 
         string[] inputFiles = Directory.GetFiles(RdlFixtureDirectory(), "*.rdl").Order().ToArray();
 
-        Assert.Equal(15, inputFiles.Length);
+        Assert.Equal(16, inputFiles.Length);
 
         foreach (string inputFile in inputFiles)
         {
@@ -231,6 +275,11 @@ public sealed class RdlImportTests
             {
                 AssertGroupedTablixUsesHierarchyDetailRow(docxFile);
                 AssertTxContainsMergeBlockSubTextPart(txFile, "txmb_GroupedItems");
+            }
+
+            if (name == "grouped-card-layout")
+            {
+                AssertGroupedCardLayoutUsesMergedCellsAndGroupedMergeBlock(docxFile, txFile, reportFile);
             }
 
             if (name == "text-decorations")
@@ -618,6 +667,25 @@ public sealed class RdlImportTests
         Assert.True(bookmarkIndex > preparedByIndex, "Expected merge block after the static header row.");
         Assert.True(bookmarkIndex < itemNameIndex, "Expected merge block to start before the detail row content.");
         Assert.True(bookmarkIndex < amountIndex, "Expected merge block to include the amount field.");
+    }
+
+    private static void AssertGroupedCardLayoutUsesMergedCellsAndGroupedMergeBlock(string docxFile, string txFile, string reportFile)
+    {
+        string documentXml = ReadDocumentXml(docxFile);
+        string headerXml = ReadFirstDocxPart(docxFile, "word/header");
+        string reportJson = File.ReadAllText(reportFile);
+
+        Assert.Contains("<w:gridSpan w:val=\"2\"", documentXml);
+        Assert.Matches("<w:top[^>]+w:val=\"single\"", documentXml);
+        Assert.Contains("MERGEFIELD CardNameLabel", documentXml);
+        Assert.Contains("MERGEFIELD FullWidthNote", documentXml);
+        Assert.Contains("MERGEFIELD Signature", documentXml);
+        Assert.Contains("MERGEFIELD OrganizationTitle", headerXml);
+        Assert.Contains("MERGEFIELD CardTitle", headerXml);
+        Assert.Contains("Before-1152", headerXml);
+        Assert.DoesNotContain("[Review:", documentXml);
+        Assert.Contains("\"QualityScore\": 100", reportJson);
+        AssertTxContainsMergeBlockSubTextPart(txFile, "txmb_Cards");
     }
 
     private static void AssertTextDecorationsUseInlineStyles(string docxFile)

@@ -12,24 +12,32 @@ public sealed class RdlTemplateMapper
         return new TemplateDocument
         {
             PageSettings = report.PageSettings,
-            HeaderBlocks = MapItems(report.HeaderItems, report.PageSettings, embeddedImages),
-            BodyBlocks = MapItems(report.BodyItems, report.PageSettings, embeddedImages),
-            FooterBlocks = MapItems(report.FooterItems, report.PageSettings, embeddedImages)
+            HeaderBlocks = MapItems(report.HeaderItems, report.PageSettings, embeddedImages, false),
+            BodyBlocks = MapItems(report.BodyItems, report.PageSettings, embeddedImages, true),
+            FooterBlocks = MapItems(report.FooterItems, report.PageSettings, embeddedImages, false)
         };
     }
 
-    private static IReadOnlyList<TemplateBlock> MapItems(IEnumerable<RdlReportItem> items, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages)
+    private static IReadOnlyList<TemplateBlock> MapItems(IEnumerable<RdlReportItem> items, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages, bool displacePositionedImages)
     {
         List<TemplateBlock> blocks = [];
-        AddItems(items, blocks, pageSettings, embeddedImages);
+        AddItems(items, blocks, pageSettings, embeddedImages, displacePositionedImages);
         return blocks;
     }
 
-    private static void AddItems(IEnumerable<RdlReportItem> items, List<TemplateBlock> blocks, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages)
+    private static void AddItems(IEnumerable<RdlReportItem> items, List<TemplateBlock> blocks, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages, bool displacePositionedImages)
     {
         RdlReportItem[] orderedItems = items.ToArray();
+        RdlImage[] deferredPositionedImages = displacePositionedImages
+            ? []
+            : orderedItems.OfType<RdlImage>().Where(image => image.HasExplicitLocation).ToArray();
+        if (deferredPositionedImages.Length > 0)
+        {
+            orderedItems = orderedItems.Except(deferredPositionedImages).ToArray();
+        }
         int index = 0;
         int layoutTableIndex = 1;
+        double flowBottomTwips = 0;
 
         while (index < orderedItems.Length)
         {
@@ -42,7 +50,7 @@ public sealed class RdlTemplateMapper
                     index++;
                 }
 
-                layoutTableIndex = AddTextboxRows(textboxRun, blocks, pageSettings, layoutTableIndex);
+                layoutTableIndex = AddTextboxRows(textboxRun, blocks, pageSettings, layoutTableIndex, ref flowBottomTwips);
 
                 continue;
             }
@@ -54,7 +62,7 @@ public sealed class RdlTemplateMapper
                     blocks.Add(MapTable(tablix, pageSettings, embeddedImages));
                     break;
                 case RdlImage image:
-                    blocks.Add(MapImage(image, pageSettings, embeddedImages));
+                    blocks.Add(MapImage(image, pageSettings, embeddedImages, displacePositionedImages));
                     break;
                 case RdlLine line:
                     blocks.Add(new TemplateParagraph([new TemplateText(new string('-', 60))], TemplateTextStyle.Default, line.Name));
@@ -69,23 +77,36 @@ public sealed class RdlTemplateMapper
 
             index++;
         }
+
+        foreach (RdlImage image in deferredPositionedImages)
+        {
+            blocks.Add(MapImage(image, pageSettings, embeddedImages, false));
+        }
     }
 
-    private static int AddTextboxRows(IReadOnlyList<RdlTextbox> textboxes, List<TemplateBlock> blocks, RdlPageSettings pageSettings, int layoutTableIndex)
+    private static int AddTextboxRows(IReadOnlyList<RdlTextbox> textboxes, List<TemplateBlock> blocks, RdlPageSettings pageSettings, int layoutTableIndex, ref double flowBottomTwips)
     {
         foreach (RdlTextbox[] rowTextboxes in textboxes
             .GroupBy(textbox => textbox.Top.ToTwips(), new TwipRowComparer())
             .OrderBy(group => group.Min(textbox => textbox.Top.ToTwips()))
             .Select(group => group.OrderBy(textbox => textbox.Left.ToTwips()).ToArray()))
         {
+            double rowTopTwips = rowTextboxes.Min(textbox => textbox.Top.ToTwips());
+            double topDistanceTwips = Math.Max(0, rowTopTwips - flowBottomTwips);
             if (rowTextboxes.Length == 1)
             {
-                blocks.Add(MapTextboxParagraph(rowTextboxes[0], pageSettings));
-                continue;
+                blocks.Add(MapTextboxParagraph(
+                    rowTextboxes[0],
+                    pageSettings,
+                    topDistanceTwips > 0 ? topDistanceTwips : null));
+            }
+            else
+            {
+                blocks.Add(MapPositionedRowTable(rowTextboxes, layoutTableIndex));
+                layoutTableIndex++;
             }
 
-            blocks.Add(MapPositionedRowTable(rowTextboxes, layoutTableIndex));
-            layoutTableIndex++;
+            flowBottomTwips = rowTextboxes.Max(textbox => textbox.Top.ToTwips() + textbox.Height.ToTwips());
         }
 
         return layoutTableIndex;
@@ -122,7 +143,7 @@ public sealed class RdlTemplateMapper
             tableLeft);
     }
 
-    private static TemplateParagraph MapTextboxParagraph(RdlTextbox textbox, RdlPageSettings pageSettings)
+    private static TemplateParagraph MapTextboxParagraph(RdlTextbox textbox, RdlPageSettings pageSettings, double? topDistanceTwips = null)
     {
         TemplateTextStyle style = MapStyle(textbox.Style);
         if (style.Alignment is null && IsRightSidePositionedTextbox(textbox, pageSettings))
@@ -133,10 +154,10 @@ public sealed class RdlTemplateMapper
         double? leftIndentTwips = textbox.Left.ToTwips() > 0 ? textbox.Left.ToTwips() : null;
         double? rightIndentTwips = MapRightIndent(textbox, pageSettings);
         double? bottomDistanceTwips = MapBottomDistance(textbox, style);
-        return new TemplateParagraph(MapText(textbox.Value), style, textbox.Name, leftIndentTwips, rightIndentTwips, bottomDistanceTwips);
+        return new TemplateParagraph(MapText(textbox.Value), style, textbox.Name, leftIndentTwips, rightIndentTwips, bottomDistanceTwips, topDistanceTwips);
     }
 
-    private static TemplateBlock MapImage(RdlImage image, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages)
+    private static TemplateBlock MapImage(RdlImage image, RdlPageSettings pageSettings, IReadOnlyDictionary<string, RdlEmbeddedImage> embeddedImages, bool displaceText)
     {
         if (string.Equals(image.Source, "Embedded", StringComparison.OrdinalIgnoreCase)
             && !string.IsNullOrWhiteSpace(image.Value)
@@ -150,7 +171,8 @@ public sealed class RdlTemplateMapper
                 pageSettings.LeftMargin.ToTwips() + image.Left.ToTwips(),
                 pageSettings.TopMargin.ToTwips() + image.Top.ToTwips(),
                 image.Width.ToTwips(),
-                image.Height.ToTwips());
+                image.Height.ToTwips(),
+                displaceText);
         }
 
         return new TemplateParagraph([new TemplateReviewNote($"Image placeholder: {image.Name}")], TemplateTextStyle.Default, image.Name);
@@ -218,29 +240,47 @@ public sealed class RdlTemplateMapper
                 row.Height.ToTwips()))
             .ToArray();
 
-        int? detailRowIndex = string.IsNullOrWhiteSpace(tablix.DataSetName)
+        (int Start, int End)? detailRowRange = string.IsNullOrWhiteSpace(tablix.DataSetName)
             ? null
-            : FindDetailRowIndex(tablix, rows);
+            : FindDetailRowRange(tablix, rows);
 
-        return new TemplateTable(tablix.Name, tablix.DataSetName, columns, rows, detailRowIndex, tablix.Left.ToTwips());
+        return new TemplateTable(
+            tablix.Name,
+            tablix.DataSetName,
+            columns,
+            rows,
+            detailRowRange?.Start,
+            tablix.Left.ToTwips(),
+            detailRowRange?.End);
     }
 
-    private static int? FindDetailRowIndex(RdlTablix tablix, IReadOnlyList<TemplateTableRow> rows)
+    private static (int Start, int End)? FindDetailRowRange(RdlTablix tablix, IReadOnlyList<TemplateTableRow> rows)
     {
+        int[] explicitDetailRows = tablix.Rows
+            .Select((row, index) => new { Row = row, Index = index })
+            .Where(candidate => candidate.Row.Member?.IsDetail == true)
+            .Select(candidate => candidate.Index)
+            .ToArray();
+        if (explicitDetailRows.Length > 0)
+        {
+            int start = explicitDetailRows[0];
+            string? groupName = tablix.Rows[start].Member?.GroupName;
+            int end = start;
+            while (end + 1 < tablix.Rows.Count
+                && tablix.Rows[end + 1].Member?.IsDetail == true
+                && string.Equals(tablix.Rows[end + 1].Member?.GroupName, groupName, StringComparison.OrdinalIgnoreCase))
+            {
+                end++;
+            }
+
+            return (start, end);
+        }
+
         int[] rowIndexesWithFields = rows
             .Select((row, index) => new { Row = row, Index = index })
             .Where(candidate => RowContainsMergeField(candidate.Row))
             .Select(candidate => candidate.Index)
             .ToArray();
-
-        int? explicitDetailRowIndex = rowIndexesWithFields
-            .Where(index => tablix.Rows[index].Member?.IsDetail == true)
-            .Select(index => (int?)index)
-            .FirstOrDefault();
-        if (explicitDetailRowIndex is not null)
-        {
-            return explicitDetailRowIndex;
-        }
 
         int? groupedRowIndex = rowIndexesWithFields
             .Where(index => !string.IsNullOrWhiteSpace(tablix.Rows[index].Member?.GroupName))
@@ -248,12 +288,11 @@ public sealed class RdlTemplateMapper
             .FirstOrDefault();
         if (groupedRowIndex is not null)
         {
-            return groupedRowIndex;
+            return (groupedRowIndex.Value, groupedRowIndex.Value);
         }
 
-        return rowIndexesWithFields
-            .Select(index => (int?)index)
-            .FirstOrDefault();
+        int? firstFieldRowIndex = rowIndexesWithFields.Select(index => (int?)index).FirstOrDefault();
+        return firstFieldRowIndex is null ? null : (firstFieldRowIndex.Value, firstFieldRowIndex.Value);
     }
 
     private static bool RowContainsMergeField(TemplateTableRow row)
@@ -302,7 +341,8 @@ public sealed class RdlTemplateMapper
 
         return new TemplateTableCell(
             blocks.Count == 0 ? EmptyCell().Blocks : blocks,
-            firstTextbox is null ? null : MapCellStyle(firstTextbox.Style));
+            firstTextbox is null ? null : MapCellStyle(firstTextbox.Style),
+            cell.ColumnSpan);
     }
 
     private static TemplateTableCell EmptyCell()
@@ -366,14 +406,18 @@ public sealed class RdlTemplateMapper
             _ => null
         };
 
-        double? borderWidthTwips = string.IsNullOrWhiteSpace(style.BorderWidth)
-            ? null
-            : RdlLength.Parse(style.BorderWidth).ToTwips();
+        TemplateBorder? border = MapBorder(style.BorderStyle, style.BorderColor, style.BorderWidth);
+        TemplateBorder? topBorder = MapBorder(style.TopBorder);
+        TemplateBorder? rightBorder = MapBorder(style.RightBorder);
+        TemplateBorder? bottomBorder = MapBorder(style.BottomBorder);
+        TemplateBorder? leftBorder = MapBorder(style.LeftBorder);
 
         if (string.IsNullOrWhiteSpace(style.BackgroundColor)
-            && string.IsNullOrWhiteSpace(style.BorderStyle)
-            && string.IsNullOrWhiteSpace(style.BorderColor)
-            && borderWidthTwips is null
+            && border is null
+            && topBorder is null
+            && rightBorder is null
+            && bottomBorder is null
+            && leftBorder is null
             && verticalAlignment is null
             && string.IsNullOrWhiteSpace(style.PaddingLeft)
             && string.IsNullOrWhiteSpace(style.PaddingRight)
@@ -385,14 +429,34 @@ public sealed class RdlTemplateMapper
 
         return new TemplateCellStyle(
             style.BackgroundColor,
-            style.BorderStyle,
-            style.BorderColor,
-            borderWidthTwips,
+            border,
+            topBorder,
+            rightBorder,
+            bottomBorder,
+            leftBorder,
             verticalAlignment,
             MapLength(style.PaddingLeft),
             MapLength(style.PaddingRight),
             MapLength(style.PaddingTop),
             MapLength(style.PaddingBottom));
+    }
+
+    private static TemplateBorder? MapBorder(RdlBorder? border)
+    {
+        return border is null ? null : MapBorder(border.Style, border.Color, border.Width);
+    }
+
+    private static TemplateBorder? MapBorder(string? style, string? color, string? width)
+    {
+        if (string.IsNullOrWhiteSpace(style) && string.IsNullOrWhiteSpace(color) && string.IsNullOrWhiteSpace(width))
+        {
+            return null;
+        }
+
+        return new TemplateBorder(
+            style,
+            color,
+            string.IsNullOrWhiteSpace(width) ? null : RdlLength.Parse(width).ToTwips());
     }
 
     private static double? MapLength(string? value)

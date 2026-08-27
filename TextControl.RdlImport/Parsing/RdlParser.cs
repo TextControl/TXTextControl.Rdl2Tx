@@ -193,6 +193,10 @@ public sealed class RdlParser
                 BorderStyle = FirstStyleValue(ns, "Style", itemStyle?.Element(ns + "Border"), itemStyle),
                 BorderColor = ResolveVariableReference(FirstStyleValue(ns, "Color", itemStyle?.Element(ns + "Border")), variables),
                 BorderWidth = FirstStyleValue(ns, "Width", itemStyle?.Element(ns + "Border"), itemStyle),
+                TopBorder = ParseBorder(itemStyle?.Element(ns + "TopBorder"), ns, variables),
+                RightBorder = ParseBorder(itemStyle?.Element(ns + "RightBorder"), ns, variables),
+                BottomBorder = ParseBorder(itemStyle?.Element(ns + "BottomBorder"), ns, variables),
+                LeftBorder = ParseBorder(itemStyle?.Element(ns + "LeftBorder"), ns, variables),
                 VerticalAlign = FirstStyleValue(ns, "VerticalAlign", itemStyle),
                 PaddingLeft = FirstStyleValue(ns, "PaddingLeft", itemStyle),
                 PaddingRight = FirstStyleValue(ns, "PaddingRight", itemStyle),
@@ -200,6 +204,19 @@ public sealed class RdlParser
                 PaddingBottom = FirstStyleValue(ns, "PaddingBottom", itemStyle)
             }
         };
+    }
+
+    private static RdlBorder? ParseBorder(XElement? border, XNamespace ns, IReadOnlyDictionary<string, string> variables)
+    {
+        if (border is null)
+        {
+            return null;
+        }
+
+        return new RdlBorder(
+            border.Element(ns + "Style")?.Value,
+            ResolveVariableReference(border.Element(ns + "Color")?.Value, variables),
+            border.Element(ns + "Width")?.Value);
     }
 
     private static string? FirstStyleValue(XNamespace ns, string name, params XElement?[] styles)
@@ -271,7 +288,14 @@ public sealed class RdlParser
                 RdlLength.Parse(rowInfo.Row.Element(ns + "Height")?.Value),
                 rowInfo.Row.Element(ns + "TablixCells")?
                     .Elements(ns + "TablixCell")
-                    .Select(cell => new RdlTablixCell(ParseCellContents(cell.Element(ns + "CellContents"), ns, variables)))
+                    .Select(cell =>
+                    {
+                        XElement? cellContents = cell.Element(ns + "CellContents");
+                        int columnSpan = int.TryParse(cellContents?.Element(ns + "ColSpan")?.Value, out int parsedColumnSpan)
+                            ? Math.Max(1, parsedColumnSpan)
+                            : 1;
+                        return new RdlTablixCell(ParseCellContents(cellContents, ns, variables), columnSpan);
+                    })
                     .ToArray() ?? [],
                 rowInfo.Index < rowMembers.Count ? rowMembers[rowInfo.Index] : null))
             .ToArray() ?? [];
@@ -297,31 +321,39 @@ public sealed class RdlParser
         List<RdlTablixMember> members = [];
         foreach (XElement member in rootMembers.Elements(ns + "TablixMember"))
         {
-            AddLeafMembers(member, ns, members);
+            AddLeafMembers(member, ns, members, null);
         }
 
         return members;
     }
 
-    private static void AddLeafMembers(XElement member, XNamespace ns, List<RdlTablixMember> members)
+    private static void AddLeafMembers(XElement member, XNamespace ns, List<RdlTablixMember> members, RdlTablixMember? inheritedGroup)
     {
+        XElement? group = member.Element(ns + "Group");
+        bool isDetailGroup = group is not null
+            && !(group.Element(ns + "GroupExpressions")?.Elements(ns + "GroupExpression").Any() ?? false);
+        RdlTablixMember? currentGroup = group is null
+            ? inheritedGroup
+            : new RdlTablixMember(
+                group.Attribute("Name")?.Value,
+                isDetailGroup,
+                string.Equals(member.Element(ns + "KeepWithGroup")?.Value, "After", StringComparison.OrdinalIgnoreCase),
+                string.Equals(member.Element(ns + "RepeatOnNewPage")?.Value, "true", StringComparison.OrdinalIgnoreCase));
+
         XElement? childMembers = member.Element(ns + "TablixMembers");
         if (childMembers is not null)
         {
             foreach (XElement child in childMembers.Elements(ns + "TablixMember"))
             {
-                AddLeafMembers(child, ns, members);
+                AddLeafMembers(child, ns, members, currentGroup);
             }
 
             return;
         }
 
-        XElement? group = member.Element(ns + "Group");
-        bool isDetailGroup = group is not null
-            && !(group.Element(ns + "GroupExpressions")?.Elements(ns + "GroupExpression").Any() ?? false);
-        members.Add(new RdlTablixMember(
-            group?.Attribute("Name")?.Value,
-            isDetailGroup,
+        members.Add(currentGroup ?? new RdlTablixMember(
+            null,
+            false,
             string.Equals(member.Element(ns + "KeepWithGroup")?.Value, "After", StringComparison.OrdinalIgnoreCase),
             string.Equals(member.Element(ns + "RepeatOnNewPage")?.Value, "true", StringComparison.OrdinalIgnoreCase)));
     }
@@ -335,7 +367,14 @@ public sealed class RdlParser
 
         return cellContents.Element(ns + "ReportItems") is XElement reportItems
             ? ParseReportItems(reportItems, ns, variables)
-            : ParseReportItems(cellContents, ns, variables);
+            : cellContents.Elements()
+                .Where(element => element.Name != ns + "ColSpan" && element.Name != ns + "RowSpan")
+                .Select(element => ParseReportItem(element, ns, variables))
+                .Where(item => item is not null)
+                .Cast<RdlReportItem>()
+                .OrderBy(item => item.Top.ToTwips())
+                .ThenBy(item => item.Left.ToTwips())
+                .ToArray();
     }
 
     private static RdlSubreport ParseSubreport(XElement item, XNamespace ns)

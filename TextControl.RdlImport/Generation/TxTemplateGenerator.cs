@@ -114,10 +114,10 @@ public sealed class TxTemplateGenerator
     private void InsertParagraph(TextTarget target, TemplateParagraph paragraph)
     {
         ApplyFormattingStyleAtCurrentPosition(target, paragraph.Style);
-        ApplyParagraphStyleAtCurrentPosition(target, paragraph.Style, paragraph.LeftIndentTwips, paragraph.RightIndentTwips, paragraph.BottomDistanceTwips);
+        ApplyParagraphStyleAtCurrentPosition(target, paragraph.Style, paragraph.LeftIndentTwips, paragraph.RightIndentTwips, paragraph.BottomDistanceTwips, paragraph.TopDistanceTwips);
         int start = target.Selection.Start;
         InsertInlines(target, paragraph.Inlines);
-        ApplyParagraphStyle(target, paragraph.Style, paragraph.LeftIndentTwips, paragraph.RightIndentTwips, paragraph.BottomDistanceTwips, start, GetVisibleTextLength(paragraph.Inlines));
+        ApplyParagraphStyle(target, paragraph.Style, paragraph.LeftIndentTwips, paragraph.RightIndentTwips, paragraph.BottomDistanceTwips, paragraph.TopDistanceTwips, start, GetVisibleTextLength(paragraph.Inlines));
         ApplyInlineStyle(target, paragraph.Style, start, GetVisibleTextLength(paragraph.Inlines));
         ClearFormattingStyleAtCurrentPosition(target);
         AppendText(target, Environment.NewLine);
@@ -145,15 +145,23 @@ public sealed class TxTemplateGenerator
         }
 
         TxImage insertedImage = target.Images.GetItem(image.Name) ?? txImage;
-        insertedImage.InsertionMode = image.IsPositioned
-            ? ImageInsertionMode.DisplaceCompleteLines | ImageInsertionMode.FixedOnPage
-            : ImageInsertionMode.AsCharacter;
+        if (image.IsPositioned && image.DisplaceText)
+        {
+            insertedImage.InsertionMode = ImageInsertionMode.DisplaceCompleteLines | ImageInsertionMode.FixedOnPage;
+        }
+        else if (!image.IsPositioned)
+        {
+            insertedImage.InsertionMode = ImageInsertionMode.AsCharacter;
+        }
         if (originalSize.Width > 0 && originalSize.Height > 0)
         {
             insertedImage.HorizontalScaling = (int)Math.Round(image.WidthTwips / PixelsToTwips(originalSize.Width) * 100);
             insertedImage.VerticalScaling = (int)Math.Round(image.HeightTwips / PixelsToTwips(originalSize.Height) * 100);
         }
-        AppendText(target, Environment.NewLine);
+        if (!image.IsPositioned)
+        {
+            AppendText(target, Environment.NewLine);
+        }
     }
 
     private static double PixelsToTwips(int pixels)
@@ -219,6 +227,8 @@ public sealed class TxTemplateGenerator
             return;
         }
 
+        ApplyColumnSpans(insertedTable, table);
+
         if (target.IsMainText && !mergeBlockCreated)
         {
             AddMergeBlockSubTextPart(target.Control, insertedTable, table);
@@ -237,13 +247,9 @@ public sealed class TxTemplateGenerator
             return;
         }
 
-        TableRow detailRow = insertedTable.Rows.GetItem(table.DetailRowIndex.Value + 1);
-        if (detailRow is null)
-        {
-            return;
-        }
-
-        detailRow.Select();
+        int startRow = table.DetailRowIndex.Value + 1;
+        int endRow = Math.Clamp((table.DetailRowEndIndex ?? table.DetailRowIndex.Value) + 1, startRow, insertedTable.Rows.Count);
+        insertedTable.Select(startRow, 1, endRow, insertedTable.Columns.Count);
         string subTextPartName = $"txmb_{table.DataSetName}";
         SubTextPart subTextPart = new(subTextPartName, StableSubTextPartId(subTextPartName));
         SubTextPartCollection.AddResult result = tx.SubTextParts.Add(subTextPart);
@@ -263,7 +269,38 @@ public sealed class TxTemplateGenerator
 
     private static bool DetailRowContainsNestedMergeTable(TemplateTable table)
     {
-        return table.DetailRowIndex is not null && ContainsNestedMergeTable(table.Rows[table.DetailRowIndex.Value]);
+        if (table.DetailRowIndex is null)
+        {
+            return false;
+        }
+
+        int endRow = Math.Min(table.DetailRowEndIndex ?? table.DetailRowIndex.Value, table.Rows.Count - 1);
+        return table.Rows
+            .Skip(table.DetailRowIndex.Value)
+            .Take(endRow - table.DetailRowIndex.Value + 1)
+            .Any(ContainsNestedMergeTable);
+    }
+
+    private static void ApplyColumnSpans(Table insertedTable, TemplateTable table)
+    {
+        for (int rowIndex = 0; rowIndex < table.Rows.Count; rowIndex++)
+        {
+            TemplateTableRow row = table.Rows[rowIndex];
+            for (int columnIndex = 0; columnIndex < row.Cells.Count; columnIndex++)
+            {
+                int columnSpan = Math.Min(row.Cells[columnIndex].ColumnSpan, insertedTable.Columns.Count - columnIndex);
+                if (columnSpan <= 1)
+                {
+                    continue;
+                }
+
+                insertedTable.Select(rowIndex + 1, columnIndex + 1, rowIndex + 1, columnIndex + columnSpan);
+                if (!insertedTable.MergeCells())
+                {
+                    throw new InvalidOperationException($"Could not merge {columnSpan} cells in table '{table.Name}', row {rowIndex + 1}.");
+                }
+            }
+        }
     }
 
     private static void ApplyColumnWidths(Table insertedTable, TemplateTable table)
@@ -336,24 +373,66 @@ public sealed class TxTemplateGenerator
             };
         }
 
-        if (!string.Equals(style.BorderStyle, "None", StringComparison.OrdinalIgnoreCase))
-        {
-            int borderWidth = (int)Math.Round(style.BorderWidthTwips ?? 10);
-            Color borderColor = TryParseColor(style.BorderColor, out Color parsedBorderColor)
-                ? parsedBorderColor
-                : Color.Black;
-
-            format.TopBorderWidth = borderWidth;
-            format.LeftBorderWidth = borderWidth;
-            format.BottomBorderWidth = borderWidth;
-            format.RightBorderWidth = borderWidth;
-            format.TopBorderColor = borderColor;
-            format.LeftBorderColor = borderColor;
-            format.BottomBorderColor = borderColor;
-            format.RightBorderColor = borderColor;
-        }
+        ApplyBorder(format, BorderSide.Top, ResolveBorder(style.Border, style.TopBorder));
+        ApplyBorder(format, BorderSide.Right, ResolveBorder(style.Border, style.RightBorder));
+        ApplyBorder(format, BorderSide.Bottom, ResolveBorder(style.Border, style.BottomBorder));
+        ApplyBorder(format, BorderSide.Left, ResolveBorder(style.Border, style.LeftBorder));
 
         cell.CellFormat = format;
+    }
+
+    private static TemplateBorder? ResolveBorder(TemplateBorder? border, TemplateBorder? sideBorder)
+    {
+        if (border is null && sideBorder is null)
+        {
+            return null;
+        }
+
+        return new TemplateBorder(
+            sideBorder?.Style ?? border?.Style,
+            sideBorder?.Color ?? border?.Color,
+            sideBorder?.WidthTwips ?? border?.WidthTwips);
+    }
+
+    private static void ApplyBorder(TableCellFormat format, BorderSide side, TemplateBorder? border)
+    {
+        if (border is null)
+        {
+            return;
+        }
+
+        int width = string.Equals(border.Style, "None", StringComparison.OrdinalIgnoreCase)
+            ? 0
+            : (int)Math.Round(border.WidthTwips ?? 20);
+        Color color = TryParseColor(border.Color, out Color parsedColor) ? parsedColor : Color.Black;
+
+        switch (side)
+        {
+            case BorderSide.Top:
+                format.TopBorderWidth = width;
+                format.TopBorderColor = color;
+                break;
+            case BorderSide.Right:
+                format.RightBorderWidth = width;
+                format.RightBorderColor = color;
+                break;
+            case BorderSide.Bottom:
+                format.BottomBorderWidth = width;
+                format.BottomBorderColor = color;
+                break;
+            case BorderSide.Left:
+                format.LeftBorderWidth = width;
+                format.LeftBorderColor = color;
+                break;
+        }
+    }
+
+    private enum BorderSide
+    {
+        Top,
+        Right,
+        Bottom,
+        Left
     }
 
     private static bool TryParseColor(string? value, out Color color)
@@ -399,7 +478,7 @@ public sealed class TxTemplateGenerator
         target.Selection = new Selection(start + length, 0);
     }
 
-    private void ApplyParagraphStyle(TextTarget target, TemplateTextStyle style, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips, int start, int length)
+    private void ApplyParagraphStyle(TextTarget target, TemplateTextStyle style, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips, double? topDistanceTwips, int start, int length)
     {
         if (length <= 0)
         {
@@ -408,16 +487,16 @@ public sealed class TxTemplateGenerator
 
         Selection styledSelection = new(start, length)
         {
-            FormattingStyle = EnsureParagraphStyle(target.Control, style.Alignment ?? TemplateTextAlignment.Left, leftIndentTwips, rightIndentTwips, bottomDistanceTwips)
+            FormattingStyle = EnsureParagraphStyle(target.Control, style.Alignment ?? TemplateTextAlignment.Left, leftIndentTwips, rightIndentTwips, bottomDistanceTwips, topDistanceTwips)
         };
         target.Selection = styledSelection;
         target.Selection = new Selection(start + length, 0);
     }
 
-    private void ApplyParagraphStyleAtCurrentPosition(TextTarget target, TemplateTextStyle style, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips)
+    private void ApplyParagraphStyleAtCurrentPosition(TextTarget target, TemplateTextStyle style, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips, double? topDistanceTwips)
     {
         Selection selection = target.Selection;
-        selection.FormattingStyle = EnsureParagraphStyle(target.Control, style.Alignment ?? TemplateTextAlignment.Left, leftIndentTwips, rightIndentTwips, bottomDistanceTwips);
+        selection.FormattingStyle = EnsureParagraphStyle(target.Control, style.Alignment ?? TemplateTextAlignment.Left, leftIndentTwips, rightIndentTwips, bottomDistanceTwips, topDistanceTwips);
         target.Selection = selection;
     }
 
@@ -438,7 +517,7 @@ public sealed class TxTemplateGenerator
     private void ClearParagraphStyleAtCurrentPosition(TextTarget target)
     {
         Selection selection = target.Selection;
-        selection.FormattingStyle = EnsureParagraphStyle(target.Control, TemplateTextAlignment.Left, null, null, null);
+        selection.FormattingStyle = EnsureParagraphStyle(target.Control, TemplateTextAlignment.Left, null, null, null, null);
         target.Selection = selection;
     }
 
@@ -496,13 +575,14 @@ public sealed class TxTemplateGenerator
         return styleName;
     }
 
-    private string EnsureParagraphStyle(ServerTextControl tx, TemplateTextAlignment alignment, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips)
+    private string EnsureParagraphStyle(ServerTextControl tx, TemplateTextAlignment alignment, double? leftIndentTwips, double? rightIndentTwips, double? bottomDistanceTwips, double? topDistanceTwips)
     {
         TemplateParagraphStyleKey key = new(
             alignment,
             leftIndentTwips is null ? null : (int)Math.Round(leftIndentTwips.Value),
             rightIndentTwips is null ? null : (int)Math.Round(rightIndentTwips.Value),
-            bottomDistanceTwips is null ? null : (int)Math.Round(bottomDistanceTwips.Value));
+            bottomDistanceTwips is null ? null : (int)Math.Round(bottomDistanceTwips.Value),
+            topDistanceTwips is null ? null : (int)Math.Round(topDistanceTwips.Value));
         if (_paragraphStyleNames.TryGetValue(key, out string? styleName))
         {
             return styleName;
@@ -528,6 +608,10 @@ public sealed class TxTemplateGenerator
         {
             paragraphStyle.ParagraphFormat.BottomDistance = key.BottomDistanceTwips.Value;
         }
+        if (key.TopDistanceTwips is not null)
+        {
+            paragraphStyle.ParagraphFormat.TopDistance = key.TopDistanceTwips.Value;
+        }
 
         tx.ParagraphStyles.Add(paragraphStyle);
         _paragraphStyleNames.Add(key, styleName);
@@ -549,11 +633,15 @@ public sealed class TxTemplateGenerator
         {
             parts.Add($"After-{key.BottomDistanceTwips}");
         }
+        if (key.TopDistanceTwips is not null)
+        {
+            parts.Add($"Before-{key.TopDistanceTwips}");
+        }
 
         return string.Join("-", parts);
     }
 
-    private sealed record TemplateParagraphStyleKey(TemplateTextAlignment Alignment, int? LeftIndentTwips, int? RightIndentTwips, int? BottomDistanceTwips);
+    private sealed record TemplateParagraphStyleKey(TemplateTextAlignment Alignment, int? LeftIndentTwips, int? RightIndentTwips, int? BottomDistanceTwips, int? TopDistanceTwips);
 
     private static string CreateStyleName(TemplateTextStyle style)
     {
@@ -627,10 +715,10 @@ public sealed class TxTemplateGenerator
     private void InsertCellParagraph(TextTarget target, TemplateParagraph paragraph)
     {
         ApplyFormattingStyleAtCurrentPosition(target, paragraph.Style);
-        ApplyParagraphStyleAtCurrentPosition(target, paragraph.Style, null, null, null);
+        ApplyParagraphStyleAtCurrentPosition(target, paragraph.Style, null, null, null, null);
         int start = target.Selection.Start;
         InsertInlines(target, paragraph.Inlines);
-        ApplyParagraphStyle(target, paragraph.Style, null, null, null, start, GetVisibleTextLength(paragraph.Inlines));
+        ApplyParagraphStyle(target, paragraph.Style, null, null, null, null, start, GetVisibleTextLength(paragraph.Inlines));
         ApplyInlineStyle(target, paragraph.Style, start, GetVisibleTextLength(paragraph.Inlines));
         ClearFormattingStyleAtCurrentPosition(target);
     }

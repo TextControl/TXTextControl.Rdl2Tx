@@ -45,7 +45,8 @@ Current supported RDL features include:
 - tablix tables
 - nested tablix tables
 - tablix row hierarchy parsing
-- detail/group-aware merge block placement
+- detail/group-aware merge blocks spanning one or more tablix rows
+- horizontally merged tablix cells (`ColSpan`)
 - TX merge blocks as `SubTextPart`s named `txmb_<DataSetName>`
 - nested merge blocks when the parent block is created before nested block insertion
 - `ApplicationField` merge fields with visible text such as `«InvoiceNo»`
@@ -56,6 +57,7 @@ Current supported RDL features include:
 - table row heights
 - cell background colors
 - cell borders
+- per-side cell border overrides
 - cell padding
 - vertical alignment
 - paragraph alignment
@@ -67,6 +69,8 @@ Current supported RDL features include:
 - underline
 - strikeout
 - static text, field expressions, parameter expressions, and simple concatenation
+- custom `Code.*` expressions as deterministic merge placeholders
+- common conversion/date expressions such as `Format`, `CStr`, `Today`, and `Now`
 
 Unsupported or partial areas are reported in the conversion JSON. Subreports are converted as `INCLUDETEXT` fields; referenced child RDL files are not expanded inline.
 
@@ -199,6 +203,7 @@ The test project contains realistic fixtures that exercise different features:
 - `report-sections-subreports.rdl`: RDL 2016 sections, variables, subreports as `INCLUDETEXT`.
 - `complex-invoice-supported-features.rdl`: broad feature sample with header/footer, images, nested merge blocks, cell styling, `INCLUDETEXT`, and typography.
 - `grouped-tablix-detail-row.rdl`: `TablixRowHierarchy` detail-row detection.
+- `grouped-card-layout.rdl`: multi-row detail groups, merged cells, per-side borders, custom-code placeholders, and positioned header content.
 - `text-decorations.rdl`: bold, italic, underline, and strikeout.
 
 ## Running Tests

@@ -12,19 +12,21 @@ public sealed record TemplateDocument
 
 public abstract record TemplateBlock;
 
-public sealed record TemplateParagraph(IReadOnlyList<TemplateInline> Inlines, TemplateTextStyle Style, string? SourceName = null, double? LeftIndentTwips = null, double? RightIndentTwips = null, double? BottomDistanceTwips = null) : TemplateBlock;
+public sealed record TemplateParagraph(IReadOnlyList<TemplateInline> Inlines, TemplateTextStyle Style, string? SourceName = null, double? LeftIndentTwips = null, double? RightIndentTwips = null, double? BottomDistanceTwips = null, double? TopDistanceTwips = null) : TemplateBlock;
 
-public sealed record TemplateTable(string Name, string? DataSetName, IReadOnlyList<TemplateTableColumn> Columns, IReadOnlyList<TemplateTableRow> Rows, int? DetailRowIndex, double? LeftIndentTwips = null) : TemplateBlock;
+public sealed record TemplateTable(string Name, string? DataSetName, IReadOnlyList<TemplateTableColumn> Columns, IReadOnlyList<TemplateTableRow> Rows, int? DetailRowIndex, double? LeftIndentTwips = null, int? DetailRowEndIndex = null) : TemplateBlock;
 
-public sealed record TemplateImage(string Name, byte[] Data, string MimeType, bool IsPositioned, double LeftTwips, double TopTwips, double WidthTwips, double HeightTwips) : TemplateBlock;
+public sealed record TemplateImage(string Name, byte[] Data, string MimeType, bool IsPositioned, double LeftTwips, double TopTwips, double WidthTwips, double HeightTwips, bool DisplaceText = true) : TemplateBlock;
 
 public sealed record TemplateTableColumn(double WidthTwips);
 
 public sealed record TemplateTableRow(IReadOnlyList<TemplateTableCell> Cells, double? MinimumHeightTwips = null);
 
-public sealed record TemplateTableCell(IReadOnlyList<TemplateBlock> Blocks, TemplateCellStyle? CellStyle = null);
+public sealed record TemplateTableCell(IReadOnlyList<TemplateBlock> Blocks, TemplateCellStyle? CellStyle = null, int ColumnSpan = 1);
 
-public sealed record TemplateCellStyle(string? BackgroundColor, string? BorderStyle, string? BorderColor, double? BorderWidthTwips, TemplateVerticalAlignment? VerticalAlignment, double? PaddingLeftTwips, double? PaddingRightTwips, double? PaddingTopTwips, double? PaddingBottomTwips);
+public sealed record TemplateCellStyle(string? BackgroundColor, TemplateBorder? Border, TemplateBorder? TopBorder, TemplateBorder? RightBorder, TemplateBorder? BottomBorder, TemplateBorder? LeftBorder, TemplateVerticalAlignment? VerticalAlignment, double? PaddingLeftTwips, double? PaddingRightTwips, double? PaddingTopTwips, double? PaddingBottomTwips);
+
+public sealed record TemplateBorder(string? Style, string? Color, double? WidthTwips);
 
 public sealed record TemplateTextStyle(string? FontFamily, double? FontSizeTwips, bool Bold, bool Italic, bool Underline, bool Strikeout, string? Color, TemplateTextAlignment? Alignment)
 {
